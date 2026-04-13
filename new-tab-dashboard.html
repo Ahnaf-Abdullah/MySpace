@@ -1,0 +1,1059 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MySpace Dashboard</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Outfit:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-dark: #080d13;
+            --bg-teal: #0c1e2a;
+            --panel-bg: rgba(12, 22, 35, 0.65);
+            --panel-border: rgba(56, 178, 172, 0.12);
+            --panel-hover: rgba(56, 178, 172, 0.06);
+            --text-main: #e2e8f0;
+            --text-muted: #7a8ba0;
+            --text-dim: #4a5568;
+            --accent-teal: #38b2ac;
+            --accent-cyan: #22d3ee;
+            --accent-amber: #f59e0b;
+            --accent-rose: #f43f5e;
+            --accent-violet: #8b5cf6;
+            --accent-emerald: #10b981;
+            --accent-glow: 0 0 20px rgba(56, 178, 172, 0.35);
+            --card-bg: rgba(0, 0, 0, 0.25);
+            --card-border: rgba(255, 255, 255, 0.04);
+            --input-bg: rgba(0, 0, 0, 0.35);
+            --input-border: rgba(255, 255, 255, 0.08);
+            --radius-sm: 8px;
+            --radius-md: 12px;
+            --radius-lg: 16px;
+            --radius-xl: 20px;
+            --transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: var(--bg-dark);
+            color: var(--text-main);
+            height: 100vh;
+            overflow: hidden;
+            position: relative;
+        }
+
+        /* Animated gradient background */
+        .bg-gradient {
+            position: fixed;
+            top: 0; left: 0; right: 0; bottom: 0;
+            background: 
+                radial-gradient(ellipse at 20% 50%, rgba(56, 178, 172, 0.08) 0%, transparent 50%),
+                radial-gradient(ellipse at 80% 20%, rgba(139, 92, 246, 0.06) 0%, transparent 50%),
+                radial-gradient(ellipse at 60% 80%, rgba(34, 211, 238, 0.05) 0%, transparent 50%),
+                linear-gradient(135deg, var(--bg-dark) 0%, var(--bg-teal) 50%, var(--bg-dark) 100%);
+            z-index: 0;
+            animation: bgShift 20s ease-in-out infinite;
+        }
+
+        @keyframes bgShift {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.85; }
+        }
+
+        /* Star field */
+        .star-field {
+            position: fixed;
+            top: 0; left: 0; right: 0; bottom: 0;
+            z-index: 0;
+        }
+
+        .star-field .star {
+            position: absolute;
+            width: 2px; height: 2px;
+            background: rgba(255,255,255,0.6);
+            border-radius: 50%;
+            animation: twinkle var(--duration) ease-in-out infinite;
+            animation-delay: var(--delay);
+        }
+
+        @keyframes twinkle {
+            0%, 100% { opacity: 0.2; }
+            50% { opacity: 1; }
+        }
+
+        /* Main layout */
+        .dashboard {
+            display: grid;
+            grid-template-columns: 1fr 1.3fr 1fr;
+            gap: 20px;
+            width: 96vw;
+            max-width: 1700px;
+            height: 94vh;
+            margin: 3vh auto;
+            position: relative;
+            z-index: 1;
+        }
+
+        /* Panel base */
+        .panel {
+            background: var(--panel-bg);
+            border: 1px solid var(--panel-border);
+            border-radius: var(--radius-xl);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            padding: 22px;
+            display: flex;
+            flex-direction: column;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.4);
+            overflow: hidden;
+            overflow-y: auto;
+        }
+
+        .panel::-webkit-scrollbar { width: 4px; }
+        .panel::-webkit-scrollbar-track { background: transparent; }
+        .panel::-webkit-scrollbar-thumb { background: rgba(56, 178, 172, 0.3); border-radius: 4px; }
+
+        /* Section titles */
+        .section-title {
+            text-transform: uppercase;
+            font-size: 0.7rem;
+            font-weight: 600;
+            color: var(--text-dim);
+            letter-spacing: 2px;
+            margin-bottom: 12px;
+            font-family: 'Outfit', sans-serif;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .section-title .dot {
+            width: 6px; height: 6px;
+            border-radius: 50%;
+            background: var(--accent-teal);
+            box-shadow: 0 0 8px rgba(56, 178, 172, 0.5);
+        }
+
+        /* Cards */
+        .card {
+            background: var(--card-bg);
+            border: 1px solid var(--card-border);
+            border-radius: var(--radius-md);
+            padding: 16px;
+            transition: var(--transition);
+        }
+        .card:hover {
+            border-color: rgba(56, 178, 172, 0.15);
+            background: rgba(0, 0, 0, 0.3);
+        }
+
+        /* ===== SEARCH BAR (Center Top) ===== */
+        .search-wrapper {
+            margin-bottom: 30px;
+            position: relative;
+        }
+
+        .search-bar {
+            width: 100%;
+            background: var(--input-bg);
+            border: 1px solid var(--input-border);
+            border-radius: 30px;
+            padding: 14px 20px 14px 48px;
+            color: var(--text-main);
+            font-family: 'Inter', sans-serif;
+            font-size: 0.95rem;
+            outline: none;
+            transition: var(--transition);
+        }
+
+        .search-bar::placeholder { color: var(--text-dim); }
+        .search-bar:focus {
+            border-color: var(--accent-teal);
+            box-shadow: 0 0 20px rgba(56, 178, 172, 0.15);
+            background: rgba(0, 0, 0, 0.45);
+        }
+
+        .search-icon {
+            position: absolute;
+            left: 18px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: var(--text-dim);
+            transition: var(--transition);
+        }
+
+        .search-bar:focus ~ .search-icon { color: var(--accent-teal); }
+
+        /* ===== GREETING ===== */
+        .greeting-section { margin-bottom: 24px; }
+        .greeting-time {
+            font-family: 'Outfit', sans-serif;
+            font-size: 1rem;
+            color: var(--text-muted);
+            margin-bottom: 4px;
+        }
+        .greeting-text {
+            font-family: 'Outfit', sans-serif;
+            font-size: 1.6rem;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .greeting-name {
+            cursor: pointer;
+            border-bottom: 2px dashed rgba(56, 178, 172, 0.4);
+            color: var(--accent-teal);
+            transition: var(--transition);
+        }
+        .greeting-name:hover {
+            border-bottom-color: var(--accent-teal);
+            color: var(--text-main);
+        }
+
+        /* ===== WEATHER WIDGET ===== */
+        .weather-card {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            margin-bottom: 20px;
+        }
+
+        .weather-icon-display {
+            font-size: 2.8rem;
+            line-height: 1;
+            min-width: 56px;
+            text-align: center;
+        }
+
+        .weather-info { flex: 1; }
+        .weather-temp {
+            font-family: 'Outfit', sans-serif;
+            font-size: 2rem;
+            font-weight: 300;
+            letter-spacing: 1px;
+        }
+        .weather-desc {
+            font-size: 0.85rem;
+            color: var(--text-muted);
+            text-transform: capitalize;
+        }
+        .weather-details {
+            display: flex;
+            gap: 12px;
+            margin-top: 6px;
+            font-size: 0.75rem;
+            color: var(--text-dim);
+        }
+        .weather-details span {
+            display: flex;
+            align-items: center;
+            gap: 4px;
+        }
+
+        .weather-location {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            margin-top: 10px;
+            font-size: 0.8rem;
+            color: var(--text-dim);
+            cursor: pointer;
+            transition: var(--transition);
+        }
+        .weather-location:hover { color: var(--accent-teal); }
+
+        /* ===== ANALOG CLOCK ===== */
+        .clock-section {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            flex: 1;
+            justify-content: center;
+        }
+
+        .analog-clock {
+            width: 260px; height: 260px;
+            border-radius: 50%;
+            border: 3px solid rgba(56, 178, 172, 0.2);
+            position: relative;
+            background: radial-gradient(circle, rgba(16, 30, 42, 0.6) 0%, rgba(10, 17, 24, 0.85) 100%);
+            box-shadow: 
+                0 0 50px rgba(56, 178, 172, 0.08),
+                inset 0 0 40px rgba(0,0,0,0.5);
+            margin-bottom: 20px;
+        }
+
+        .clock-number {
+            position: absolute;
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.75rem;
+            color: var(--text-dim);
+            font-weight: 500;
+        }
+
+        .clock-tick {
+            position: absolute;
+            top: 8px;
+            left: 50%;
+            width: 1px;
+            height: 8px;
+            background: rgba(255,255,255,0.15);
+            transform-origin: 0 122px;
+        }
+        .clock-tick.major {
+            width: 2px;
+            height: 14px;
+            background: rgba(56, 178, 172, 0.4);
+        }
+
+        .hand {
+            position: absolute;
+            bottom: 50%;
+            left: 50%;
+            transform-origin: bottom center;
+            border-radius: 4px;
+        }
+        .hour-hand {
+            width: 4px; height: 65px;
+            background: var(--text-main);
+            opacity: 0.85;
+            z-index: 3;
+        }
+        .minute-hand {
+            width: 3px; height: 95px;
+            background: var(--text-main);
+            opacity: 0.9;
+            z-index: 4;
+        }
+        .second-hand {
+            width: 1.5px; height: 110px;
+            background: var(--accent-teal);
+            box-shadow: 0 0 10px rgba(56, 178, 172, 0.6);
+            z-index: 5;
+        }
+        .center-dot {
+            position: absolute;
+            top: 50%; left: 50%;
+            transform: translate(-50%, -50%);
+            width: 10px; height: 10px;
+            background: var(--accent-teal);
+            border-radius: 50%;
+            box-shadow: 0 0 12px rgba(56, 178, 172, 0.6);
+            z-index: 6;
+        }
+
+        .digital-time {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 1.1rem;
+            color: var(--text-muted);
+            letter-spacing: 3px;
+            margin-bottom: 4px;
+        }
+        .digital-date {
+            font-family: 'Inter', sans-serif;
+            font-size: 0.8rem;
+            color: var(--text-dim);
+        }
+
+        /* ===== FOCUS INPUT ===== */
+        .focus-section { margin-bottom: 24px; }
+        .focus-input {
+            font-family: 'Outfit', sans-serif;
+            font-size: 1.2rem;
+            font-weight: 500;
+            line-height: 1.5;
+            padding: 10px 14px;
+            border-radius: var(--radius-sm);
+            transition: var(--transition);
+            outline: none;
+            min-height: 38px;
+        }
+        .focus-input:empty::before {
+            content: attr(data-placeholder);
+            color: var(--text-dim);
+        }
+        .focus-input:focus {
+            background: rgba(56, 178, 172, 0.06);
+            box-shadow: 0 0 0 1px rgba(56, 178, 172, 0.3);
+        }
+
+        /* ===== QUICK LINKS ===== */
+        .quick-links {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+
+        .quick-link {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 6px;
+            padding: 12px 6px;
+            border-radius: var(--radius-md);
+            background: var(--card-bg);
+            border: 1px solid var(--card-border);
+            cursor: pointer;
+            transition: var(--transition);
+            text-decoration: none;
+            color: var(--text-muted);
+        }
+        .quick-link:hover {
+            border-color: rgba(56, 178, 172, 0.25);
+            background: rgba(56, 178, 172, 0.08);
+            color: var(--text-main);
+            transform: translateY(-2px);
+        }
+
+        .quick-link-icon {
+            width: 36px; height: 36px;
+            border-radius: var(--radius-sm);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.2rem;
+            background: rgba(255,255,255,0.05);
+        }
+
+        .quick-link-label {
+            font-size: 0.7rem;
+            font-weight: 500;
+            text-align: center;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            max-width: 80px;
+        }
+
+        .add-link {
+            border-style: dashed;
+            border-color: rgba(255,255,255,0.08);
+            color: var(--text-dim);
+        }
+        .add-link:hover {
+            border-color: rgba(56, 178, 172, 0.3);
+            color: var(--accent-teal);
+        }
+
+        /* ===== TASKS ===== */
+        .tasks-section { flex: 1; display: flex; flex-direction: column; min-height: 0; }
+        .tasks-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 12px;
+        }
+        .tasks-count {
+            font-size: 0.75rem;
+            color: var(--text-dim);
+            font-family: 'JetBrains Mono', monospace;
+        }
+        .tasks-filter {
+            display: flex;
+            gap: 4px;
+        }
+        .filter-btn {
+            background: none;
+            border: none;
+            color: var(--text-dim);
+            font-size: 0.7rem;
+            font-family: 'Inter', sans-serif;
+            padding: 4px 10px;
+            border-radius: 20px;
+            cursor: pointer;
+            transition: var(--transition);
+        }
+        .filter-btn:hover { color: var(--text-muted); }
+        .filter-btn.active {
+            background: rgba(56, 178, 172, 0.15);
+            color: var(--accent-teal);
+        }
+
+        .task-list {
+            flex: 1;
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            margin-bottom: 12px;
+            padding-right: 4px;
+        }
+        .task-list::-webkit-scrollbar { width: 3px; }
+        .task-list::-webkit-scrollbar-thumb { background: rgba(56, 178, 172, 0.2); border-radius: 3px; }
+
+        .task-item {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 10px 12px;
+            background: var(--card-bg);
+            border: 1px solid var(--card-border);
+            border-radius: var(--radius-sm);
+            transition: var(--transition);
+            animation: taskSlideIn 0.3s ease;
+        }
+
+        @keyframes taskSlideIn {
+            from { opacity: 0; transform: translateY(-8px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .task-item:hover {
+            border-color: rgba(56, 178, 172, 0.15);
+        }
+        .task-item.completed { opacity: 0.45; }
+        .task-item.completed .task-text { text-decoration: line-through; }
+
+        .task-checkbox {
+            width: 18px; height: 18px;
+            border-radius: 50%;
+            border: 2px solid var(--text-dim);
+            background: none;
+            cursor: pointer;
+            transition: var(--transition);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+        }
+        .task-checkbox:hover { border-color: var(--accent-teal); }
+        .task-checkbox.checked {
+            background: var(--accent-teal);
+            border-color: var(--accent-teal);
+        }
+        .task-checkbox.checked::after {
+            content: '✓';
+            color: #fff;
+            font-size: 0.65rem;
+            font-weight: 700;
+        }
+
+        .task-text {
+            flex: 1;
+            font-size: 0.85rem;
+            color: var(--text-main);
+        }
+
+        .task-priority {
+            width: 8px; height: 8px;
+            border-radius: 50%;
+            flex-shrink: 0;
+        }
+        .task-priority.high { background: var(--accent-rose); box-shadow: 0 0 6px rgba(244, 63, 94, 0.4); }
+        .task-priority.medium { background: var(--accent-amber); box-shadow: 0 0 6px rgba(245, 158, 11, 0.4); }
+        .task-priority.low { background: var(--accent-emerald); box-shadow: 0 0 6px rgba(16, 185, 129, 0.4); }
+
+        .task-delete {
+            background: none;
+            border: none;
+            color: var(--text-dim);
+            cursor: pointer;
+            font-size: 1rem;
+            opacity: 0;
+            transition: var(--transition);
+            padding: 0 2px;
+        }
+        .task-item:hover .task-delete { opacity: 1; }
+        .task-delete:hover { color: var(--accent-rose); }
+
+        .task-input-row {
+            display: flex;
+            gap: 8px;
+            align-items: center;
+        }
+
+        .task-input {
+            flex: 1;
+            background: var(--input-bg);
+            border: 1px solid var(--input-border);
+            border-radius: 25px;
+            padding: 10px 18px;
+            color: var(--text-main);
+            font-family: 'Inter', sans-serif;
+            font-size: 0.85rem;
+            outline: none;
+            transition: var(--transition);
+        }
+        .task-input::placeholder { color: var(--text-dim); }
+        .task-input:focus {
+            border-color: var(--accent-teal);
+            box-shadow: 0 0 12px rgba(56, 178, 172, 0.1);
+        }
+
+        .priority-selector {
+            display: flex;
+            gap: 5px;
+            align-items: center;
+        }
+
+        .priority-dot {
+            width: 14px; height: 14px;
+            border-radius: 50%;
+            cursor: pointer;
+            transition: var(--transition);
+            border: 2px solid transparent;
+        }
+        .priority-dot:hover { transform: scale(1.2); }
+        .priority-dot.selected { border-color: white; }
+        .priority-dot.high { background: var(--accent-rose); }
+        .priority-dot.medium { background: var(--accent-amber); }
+        .priority-dot.low { background: var(--accent-emerald); }
+
+        /* ===== PRODUCTIVITY CHART ===== */
+        .productivity-chart { margin-bottom: 20px; }
+        .chart-bars {
+            display: flex;
+            align-items: flex-end;
+            gap: 4px;
+            height: 50px;
+            margin-bottom: 6px;
+        }
+        .chart-bar {
+            flex: 1;
+            border-radius: 2px 2px 0 0;
+            transition: var(--transition);
+            position: relative;
+            min-height: 2px;
+        }
+        .chart-bar.today { background: var(--accent-teal) !important; box-shadow: 0 0 8px rgba(56, 178, 172, 0.4); }
+        .chart-bar:not(.today) { background: rgba(56, 178, 172, 0.2); }
+        .chart-bar:hover { opacity: 0.8; }
+
+        .chart-labels {
+            display: flex;
+            gap: 4px;
+        }
+        .chart-labels span {
+            flex: 1;
+            text-align: center;
+            font-size: 0.6rem;
+            color: var(--text-dim);
+            font-family: 'JetBrains Mono', monospace;
+        }
+
+        /* ===== QUOTE ===== */
+        .quote-section {
+            margin-bottom: 20px;
+        }
+        .quote-card {
+            position: relative;
+            padding: 16px 16px 16px 20px;
+            border-left: 2px solid rgba(139, 92, 246, 0.4);
+        }
+        .quote-text {
+            font-size: 0.85rem;
+            font-style: italic;
+            color: var(--text-muted);
+            line-height: 1.6;
+            margin-bottom: 8px;
+        }
+        .quote-author {
+            font-size: 0.72rem;
+            color: var(--text-dim);
+            text-align: right;
+        }
+        .quote-refresh {
+            position: absolute;
+            top: 8px; right: 8px;
+            background: none;
+            border: none;
+            color: var(--text-dim);
+            cursor: pointer;
+            transition: var(--transition);
+            font-size: 0.85rem;
+        }
+        .quote-refresh:hover { color: var(--accent-violet); transform: rotate(180deg); }
+
+        /* ===== NOTES ===== */
+        .notes-section { flex: 1; display: flex; flex-direction: column; min-height: 120px; }
+        .notes-area {
+            flex: 1;
+            background: var(--card-bg);
+            border: 1px solid var(--card-border);
+            border-radius: var(--radius-md);
+            padding: 14px;
+            color: var(--text-main);
+            font-family: 'Inter', sans-serif;
+            font-size: 0.82rem;
+            line-height: 1.7;
+            resize: none;
+            outline: none;
+            transition: var(--transition);
+        }
+        .notes-area::placeholder { color: var(--text-dim); }
+        .notes-area:focus {
+            border-color: rgba(56, 178, 172, 0.2);
+            box-shadow: 0 0 15px rgba(56, 178, 172, 0.05);
+        }
+
+        /* ===== BOTTOM BAR ===== */
+        .bottom-bar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-top: auto;
+            padding-top: 14px;
+            border-top: 1px solid rgba(255,255,255,0.04);
+        }
+
+        .bottom-stats {
+            display: flex;
+            gap: 16px;
+        }
+
+        .stat-item {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            font-size: 0.72rem;
+            color: var(--text-dim);
+        }
+
+        .stat-value {
+            color: var(--text-muted);
+            font-family: 'JetBrains Mono', monospace;
+            font-weight: 500;
+        }
+
+        /* SVG icon base */
+        svg.icon { width: 18px; height: 18px; fill: currentColor; flex-shrink: 0; }
+        svg.icon-sm { width: 14px; height: 14px; fill: currentColor; flex-shrink: 0; }
+
+        /* ===== NAME EDIT MODAL ===== */
+        .modal-overlay {
+            display: none;
+            position: fixed;
+            top: 0; left: 0; right: 0; bottom: 0;
+            background: rgba(0, 0, 0, 0.6);
+            backdrop-filter: blur(4px);
+            z-index: 1000;
+            align-items: center;
+            justify-content: center;
+        }
+        .modal-overlay.active { display: flex; }
+
+        .modal {
+            background: rgba(16, 30, 42, 0.95);
+            border: 1px solid var(--accent-teal);
+            border-radius: var(--radius-lg);
+            padding: 24px;
+            width: 380px;
+            max-width: 90vw;
+            box-shadow: 0 0 40px rgba(0, 0, 0, 0.6), var(--accent-glow);
+            backdrop-filter: blur(10px);
+            animation: modalIn 0.3s ease;
+        }
+
+        @keyframes modalIn {
+            from { opacity: 0; transform: scale(0.95) translateY(10px); }
+            to { opacity: 1; transform: scale(1) translateY(0); }
+        }
+
+        .modal-title {
+            font-family: 'Outfit', sans-serif;
+            font-size: 1.1rem;
+            font-weight: 500;
+            margin-bottom: 16px;
+        }
+
+        .modal-input {
+            width: 100%;
+            background: var(--input-bg);
+            border: 1px solid var(--input-border);
+            border-radius: var(--radius-sm);
+            padding: 12px 16px;
+            color: var(--text-main);
+            font-family: 'Inter', sans-serif;
+            font-size: 0.9rem;
+            outline: none;
+            transition: var(--transition);
+            margin-bottom: 16px;
+        }
+        .modal-input:focus { border-color: var(--accent-teal); }
+
+        .modal-actions {
+            display: flex;
+            gap: 10px;
+            justify-content: flex-end;
+        }
+
+        .modal-btn {
+            padding: 8px 20px;
+            border-radius: 20px;
+            font-family: 'Inter', sans-serif;
+            font-size: 0.8rem;
+            cursor: pointer;
+            transition: var(--transition);
+            border: 1px solid;
+        }
+        .modal-btn.primary {
+            background: rgba(56, 178, 172, 0.2);
+            border-color: var(--accent-teal);
+            color: var(--accent-teal);
+        }
+        .modal-btn.primary:hover {
+            background: rgba(56, 178, 172, 0.35);
+        }
+        .modal-btn.secondary {
+            background: transparent;
+            border-color: rgba(255,255,255,0.1);
+            color: var(--text-muted);
+        }
+        .modal-btn.secondary:hover {
+            border-color: rgba(255,255,255,0.2);
+        }
+
+        /* ===== ADD LINK MODAL ===== */
+        .modal-input-group {
+            margin-bottom: 12px;
+        }
+        .modal-label {
+            font-size: 0.75rem;
+            color: var(--text-dim);
+            margin-bottom: 6px;
+            display: block;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        /* ===== LOADING STATES ===== */
+        .skeleton {
+            background: linear-gradient(90deg, rgba(255,255,255,0.04) 25%, rgba(255,255,255,0.08) 50%, rgba(255,255,255,0.04) 75%);
+            background-size: 200% 100%;
+            animation: shimmer 1.5s infinite;
+            border-radius: var(--radius-sm);
+        }
+
+        @keyframes shimmer {
+            0% { background-position: 200% 0; }
+            100% { background-position: -200% 0; }
+        }
+
+        /* ===== RESPONSIVE ===== */
+        @media (max-width: 1200px) {
+            .dashboard {
+                grid-template-columns: 1fr 1fr;
+                grid-template-rows: auto auto;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .dashboard {
+                grid-template-columns: 1fr;
+                height: auto;
+                padding: 10px;
+            }
+            body { overflow-y: auto; }
+        }
+
+        /* ===== TOOLTIP ===== */
+        [data-tooltip] { position: relative; }
+        [data-tooltip]:hover::after {
+            content: attr(data-tooltip);
+            position: absolute;
+            bottom: calc(100% + 6px);
+            left: 50%;
+            transform: translateX(-50%);
+            background: rgba(0,0,0,0.85);
+            color: var(--text-main);
+            padding: 4px 10px;
+            border-radius: 6px;
+            font-size: 0.7rem;
+            white-space: nowrap;
+            z-index: 100;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="bg-gradient"></div>
+    <div class="star-field" id="star-field"></div>
+
+    <div class="dashboard">
+
+        <!-- ===== LEFT PANEL ===== -->
+        <div class="panel" id="left-panel">
+            <!-- Greeting -->
+            <div class="greeting-section">
+                <div class="greeting-time" id="greeting-time"></div>
+                <div class="greeting-text">
+                    <span id="greeting-prefix"></span> <span class="greeting-name" id="greeting-name" data-tooltip="Click to edit name"></span>
+                </div>
+            </div>
+
+            <!-- Weather -->
+            <div class="section-title"><span class="dot"></span>WEATHER</div>
+            <div class="card weather-card" id="weather-card">
+                <div class="weather-icon-display" id="weather-icon">--</div>
+                <div class="weather-info">
+                    <div class="weather-temp" id="weather-temp"><span class="skeleton" style="display:inline-block;width:70px;height:30px;"></span></div>
+                    <div class="weather-desc" id="weather-desc">Loading...</div>
+                    <div class="weather-details" id="weather-details"></div>
+                </div>
+            </div>
+            <div class="weather-location" id="weather-location" data-tooltip="Click to change location">
+                <svg class="icon-sm" viewBox="0 0 24 24"><path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7zm0 9.5c-1.38 0-2.5-1.12-2.5-2.5s1.12-2.5 2.5-2.5 2.5 1.12 2.5 2.5-1.12 2.5-2.5 2.5z"/></svg>
+                <span id="weather-city">Detecting...</span>
+            </div>
+
+            <!-- Focus -->
+            <div class="focus-section" style="margin-top: 20px;">
+                <div class="section-title"><span class="dot"></span>TODAY'S FOCUS</div>
+                <div class="card">
+                    <div class="focus-input" id="main-focus" contenteditable="true" spellcheck="false" data-placeholder="What's your main focus today?"></div>
+                </div>
+            </div>
+
+            <!-- Quick Links -->
+            <div style="margin-top: auto;">
+                <div class="section-title"><span class="dot"></span>QUICK LINKS</div>
+                <div class="quick-links" id="quick-links"></div>
+            </div>
+        </div>
+
+        <!-- ===== CENTER PANEL ===== -->
+        <div class="panel" id="center-panel">
+            <!-- Search -->
+            <div class="search-wrapper">
+                <input type="text" class="search-bar" id="search-bar" placeholder="Search the web..." autocomplete="off">
+                <svg class="icon search-icon" viewBox="0 0 24 24"><path d="M15.5 14h-.79l-.28-.27C15.41 12.59 16 11.11 16 9.5 16 5.91 13.09 3 9.5 3S3 5.91 3 9.5 5.91 16 9.5 16c1.61 0 3.09-.59 4.23-1.57l.27.28v.79l5 4.99L20.49 19l-4.99-5zm-6 0C7.01 14 5 11.99 5 9.5S7.01 5 9.5 5 14 7.01 14 9.5 11.99 14 9.5 14z"/></svg>
+            </div>
+
+            <!-- Clock -->
+            <div class="clock-section">
+                <div class="analog-clock" id="analog-clock">
+                    <div class="hand hour-hand" id="hour-hand"></div>
+                    <div class="hand minute-hand" id="minute-hand"></div>
+                    <div class="hand second-hand" id="second-hand"></div>
+                    <div class="center-dot"></div>
+                </div>
+                <div class="digital-time" id="digital-time">00:00:00</div>
+                <div class="digital-date" id="digital-date">Loading...</div>
+            </div>
+
+            <!-- Productivity Chart -->
+            <div class="productivity-chart">
+                <div class="section-title"><span class="dot"></span>7-DAY PRODUCTIVITY</div>
+                <div class="chart-bars" id="chart-bars"></div>
+                <div class="chart-labels" id="chart-labels"></div>
+            </div>
+
+            <!-- Bottom Stats -->
+            <div class="bottom-bar">
+                <div class="bottom-stats">
+                    <div class="stat-item">
+                        <svg class="icon-sm" viewBox="0 0 24 24"><path d="M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z"/></svg>
+                        <span>Done today:</span>
+                        <span class="stat-value" id="stat-done">0</span>
+                    </div>
+                    <div class="stat-item">
+                        <svg class="icon-sm" viewBox="0 0 24 24"><path d="M19 3h-4.18C14.4 1.84 13.3 1 12 1c-1.3 0-2.4.84-2.82 2H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm-7 0c.55 0 1 .45 1 1s-.45 1-1 1-1-.45-1-1 .45-1 1-1zm2 14H7v-2h7v2zm3-4H7v-2h10v2zm0-4H7V7h10v2z"/></svg>
+                        <span>Pending:</span>
+                        <span class="stat-value" id="stat-pending">0</span>
+                    </div>
+                </div>
+                <div class="stat-item">
+                    <svg class="icon-sm" viewBox="0 0 24 24"><path d="M16.5 3c-1.74 0-3.41.81-4.5 2.09C10.91 3.81 9.24 3 7.5 3 4.42 3 2 5.42 2 8.5c0 3.78 3.4 6.86 8.55 11.54L12 21.35l1.45-1.32C18.6 15.36 22 12.28 22 8.5 22 5.42 19.58 3 16.5 3z"/></svg>
+                    <span>Streak:</span>
+                    <span class="stat-value" id="stat-streak">0 days</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- ===== RIGHT PANEL ===== -->
+        <div class="panel" id="right-panel">
+            <!-- Tasks -->
+            <div class="tasks-section">
+                <div class="tasks-header">
+                    <div class="section-title" style="margin-bottom:0;"><span class="dot"></span>TASKS</div>
+                    <div class="tasks-filter">
+                        <button class="filter-btn active" data-filter="all">All</button>
+                        <button class="filter-btn" data-filter="active">Active</button>
+                        <button class="filter-btn" data-filter="completed">Done</button>
+                    </div>
+                </div>
+                <div class="tasks-count" id="tasks-count">0 tasks</div>
+                <div class="task-list" id="task-list"></div>
+                <div class="task-input-row">
+                    <input type="text" class="task-input" id="task-input" placeholder="Add a new task...">
+                    <div class="priority-selector">
+                        <div class="priority-dot low selected" data-priority="low" data-tooltip="Low"></div>
+                        <div class="priority-dot medium" data-priority="medium" data-tooltip="Medium"></div>
+                        <div class="priority-dot high" data-priority="high" data-tooltip="High"></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Quote -->
+            <div class="quote-section" style="margin-top: 20px;">
+                <div class="section-title"><span class="dot"></span>DAILY INSPIRATION</div>
+                <div class="card quote-card" id="quote-card">
+                    <div class="quote-text" id="quote-text">Loading quote...</div>
+                    <div class="quote-author" id="quote-author"></div>
+                    <button class="quote-refresh" id="quote-refresh" data-tooltip="New quote">↻</button>
+                </div>
+            </div>
+
+            <!-- Notes -->
+            <div class="notes-section">
+                <div class="section-title"><span class="dot"></span>SCRATCHPAD</div>
+                <textarea class="notes-area" id="notes-area" placeholder="Jot down quick notes, ideas, links..."></textarea>
+            </div>
+        </div>
+
+    </div>
+
+    <!-- Name Edit Modal -->
+    <div class="modal-overlay" id="name-modal">
+        <div class="modal">
+            <div class="modal-title">What's your name?</div>
+            <input type="text" class="modal-input" id="name-input" placeholder="Enter your name" maxlength="30">
+            <div class="modal-actions">
+                <button class="modal-btn secondary" id="name-cancel">Cancel</button>
+                <button class="modal-btn primary" id="name-save">Save</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Location Edit Modal -->
+    <div class="modal-overlay" id="location-modal">
+        <div class="modal">
+            <div class="modal-title">Set Your Location</div>
+            <div class="modal-input-group">
+                <label class="modal-label">City Name</label>
+                <input type="text" class="modal-input" id="location-input" placeholder="e.g. London, Tokyo, New York" maxlength="60">
+            </div>
+            <div class="modal-actions">
+                <button class="modal-btn secondary" id="location-cancel">Cancel</button>
+                <button class="modal-btn primary" id="location-save">Save</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Add Link Modal -->
+    <div class="modal-overlay" id="link-modal">
+        <div class="modal">
+            <div class="modal-title">Add Quick Link</div>
+            <div class="modal-input-group">
+                <label class="modal-label">Name</label>
+                <input type="text" class="modal-input" id="link-name-input" placeholder="e.g. GitHub" maxlength="20">
+            </div>
+            <div class="modal-input-group">
+                <label class="modal-label">URL</label>
+                <input type="text" class="modal-input" id="link-url-input" placeholder="e.g. https://github.com">
+            </div>
+            <div class="modal-actions">
+                <button class="modal-btn secondary" id="link-cancel">Cancel</button>
+                <button class="modal-btn primary" id="link-save">Save</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="dashboard.js"></script>
+</body>
+</html>
